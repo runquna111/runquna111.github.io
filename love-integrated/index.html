@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>恋爱铃 LoveBell</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title" id="modalTitle">提示</div>
+      <div class="modal-content" id="modalContent"></div>
+      <div class="modal-btns">
+        <button class="modal-btn cancel" id="modalCancelBtn">取消</button>
+        <button class="modal-btn confirm" id="modalConfirmBtn">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anniversary Modal -->
+  <div id="anniModal" class="modal-overlay">
+    <div class="modal-box anni-modal-form">
+      <div class="modal-title" id="anniModalTitle">添加纪念日</div>
+      <input type="hidden" id="anniId">
+      <div class="input-group">
+        <span class="input-label">纪念日名称</span>
+        <input class="input-field" id="anniName" placeholder="例如：在一起的第一天">
+      </div>
+      <div class="input-group">
+        <span class="input-label">日期</span>
+        <input class="input-field" type="date" id="anniDate">
+      </div>
+      <div class="modal-btns">
+        <button class="modal-btn cancel" onclick="closeAnniModal()">取消</button>
+        <button class="modal-btn confirm" onclick="saveAnniversary()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Questions Overlay -->
+  <div class="panel-test-q" id="panelTestQ">
+    <div class="test-progress-section">
+      <div class="test-progress-info"><span id="testProgressText">第 1 题 / 共 20 题</span></div>
+      <div class="test-progress-track"><div class="test-progress-fill" id="testProgressFill" style="width:5%"></div></div>
+    </div>
+    <div style="padding:16px 0 8px;">
+      <span class="test-dim-tag" id="testDimTag">情感表达</span>
+      <span class="test-question-title" id="testQuestionTitle"></span>
+    </div>
+    <div class="test-options-section" id="testOptions"></div>
+    <div class="test-nav-section">
+      <button class="test-nav-btn test-nav-prev" id="testPrevBtn" onclick="testPrevQuestion()" disabled>← 上一题</button>
+      <button class="test-nav-btn test-nav-next" id="testNextBtn" onclick="testNextQuestion()" disabled>下一题 →</button>
+    </div>
+    <div style="text-align:center;padding-bottom:10px;">
+      <span style="font-size:12px;color:#C4B5A5;cursor:pointer;" onclick="closeTestQuestions()">关闭</span>
+    </div>
+  </div>
+
+  <!-- Test Result Overlay -->
+  <div class="panel-test-result" id="panelTestResult">
+    <div class="result-hero">
+      <span class="result-emoji" id="resultEmoji"></span>
+      <span class="result-personality-name" id="resultPersonalityName"></span>
+      <span class="result-animal-type" id="resultAnimalType"></span>
+    </div>
+    <div class="result-tags" id="resultTags"></div>
+    <div class="result-info-card card">
+      <div class="result-info-row">
+        <span class="result-info-icon">🧸</span>
+        <div class="result-info-content"><span class="result-info-label">你的恋爱小档案</span><span class="result-info-text" id="resultProfile"></span></div>
+      </div>
+      <div class="result-info-divider"></div>
+      <div class="result-info-row">
+        <span class="result-info-icon">🎀</span>
+        <div class="result-info-content"><span class="result-info-label">在恋爱中的你</span><span class="result-info-text" id="resultInLove"></span></div>
+      </div>
+      <div class="result-info-divider"></div>
+      <div class="result-info-row">
+        <span class="result-info-icon">💌</span>
+        <div class="result-info-content"><span class="result-info-label">给你的恋爱小贴士</span><span class="result-info-text" id="resultAdvice"></span></div>
+      </div>
+      <div class="result-info-divider"></div>
+      <div class="result-info-row">
+        <span class="result-info-icon">🍬</span>
+        <div class="result-info-content"><span class="result-info-label">最佳恋爱搭档</span><span class="result-info-text accent" id="resultBestMatch"></span></div>
+      </div>
+      <span class="result-disclaimer">*本报告仅供娱乐参考</span>
+    </div>
+    <div class="result-dimensions-card card">
+      <span class="result-dim-title">你的恋爱维度</span>
+      <div class="result-dim-row"><span class="result-dim-label">情感表达</span><div class="result-dim-bar-wrap"><div class="result-dim-bar" id="bar-d1" style="width:0%"></div></div><span class="result-dim-score" id="score-d1">0</span></div>
+      <div class="result-dim-row"><span class="result-dim-label">冲突处理</span><div class="result-dim-bar-wrap"><div class="result-dim-bar d2" id="bar-d2" style="width:0%"></div></div><span class="result-dim-score" id="score-d2">0</span></div>
+      <div class="result-dim-row"><span class="result-dim-label">关系期待</span><div class="result-dim-bar-wrap"><div class="result-dim-bar d3" id="bar-d3" style="width:0%"></div></div><span class="result-dim-score" id="score-d3">0</span></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-outline" onclick="retryTest()">重新测试</button>
+      <button class="btn-outline" onclick="closeTestResult()">关闭</button>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- Swipe Container -->
+  <!-- ============================================ -->
+  <div class="swipe-container" id="swipeContainer">
+
+    <!-- Panel 1: Register -->
+    <div class="swipe-panel panel-register" data-panel="1">
+      <div class="reg-header">
+        <span class="reg-title">注册账号</span>
+        <span class="reg-subtitle">开启你的恋爱之旅</span>
+      </div>
+      <div class="reg-form">
+        <div class="input-group">
+          <span class="input-label">昵称</span>
+          <input class="input-field" id="regNickname" placeholder="请输入昵称" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <span class="input-label">个性签名（选填）</span>
+          <textarea class="input-field" id="regSignature" placeholder="写一句专属签名吧~" style="height:72px;padding-top:10px;resize:none;"></textarea>
+        </div>
+        <button class="btn-primary" onclick="handleRegister()">注 册</button>
+      </div>
+      <div class="swipe-hint">
+        已有账号？<span onclick="goToPanel(2)">立即登录 →</span>
+      </div>
+    </div>
+
+    <!-- Panel 2: Login -->
+    <div class="swipe-panel panel-login" data-panel="2">
+      <div class="login-header">
+        <div class="login-logo">💕</div>
+        <span class="login-title">恋爱铃</span>
+        <span class="login-subtitle">让每一次想念都有回应</span>
+      </div>
+      <div class="login-form">
+        <div class="input-group">
+          <span class="input-label">昵称</span>
+          <input class="input-field" id="loginNickname" placeholder="请输入昵称" autocomplete="off">
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">登 录</button>
+      </div>
+      <div class="swipe-hint">
+        ← <span onclick="goToPanel(1)">没有账号？去注册</span>
+      </div>
+    </div>
+
+    <!-- Panel 3: Binding -->
+    <div class="swipe-panel panel-binding" data-panel="3" id="panelBinding">
+      <div class="binding-header">
+        <span class="binding-title">💍 恋人绑定</span>
+        <span class="binding-subtitle">绑定你的专属恋人</span>
+      </div>
+      <div class="binding-status-box unbound" id="bindingStatusBox">💔 尚未绑定恋人</div>
+
+      <div class="binding-card">
+        <span class="binding-card-title">生成绑定码</span>
+        <div class="binding-code-display">
+          <span class="binding-code-placeholder" id="bindingCodeDisplay">点击下方按钮生成</span>
+          <button class="binding-copy-btn" id="bindingCopyBtn" onclick="copyBindingCode()" style="display:none">复制</button>
+        </div>
+        <button class="btn-primary" onclick="generateBindingCode()" style="font-size:15px;height:44px;">生成绑定码</button>
+        <span class="binding-hint">绑定码有效期24小时，他人可通过绑定码发起绑定</span>
+      </div>
+
+      <div class="binding-card">
+        <span class="binding-card-title">发起绑定申请</span>
+        <div class="binding-form-item">
+          <span class="binding-form-label">绑定码</span>
+          <input class="binding-input" id="bindingInputCode" placeholder="请输入对方的6位绑定码" maxlength="6" autocomplete="off">
+        </div>
+        <div class="binding-form-item">
+          <span class="binding-form-label">申请备注（可选）</span>
+          <input class="binding-input" id="bindingRemark" placeholder="添加备注，让对方了解你" autocomplete="off">
+        </div>
+        <button class="btn-secondary" onclick="applyForBinding()" style="font-size:15px;height:44px;">发起申请</button>
+      </div>
+
+      <div class="binding-card">
+        <span class="binding-card-title">隐私设置</span>
+        <div class="binding-setting-item">
+          <span class="binding-setting-label">陌生人绑定限制</span>
+          <div class="toggle-switch" id="strangerToggle" onclick="toggleStrangerRestriction()"></div>
+        </div>
+        <span class="binding-hint">开启后，仅好友可向你发起绑定申请</span>
+      </div>
+
+      <div id="currentLover" style="display:none;text-align:center;padding:8px;">
+        <button class="binding-btn-danger" onclick="removeBinding()">解除绑定</button>
+      </div>
+    </div>
+
+    <!-- Panel 4: Home -->
+    <div class="swipe-panel panel-home" data-panel="4" id="panelHome">
+      <div class="user-card">
+        <div class="user-avatar" id="homeAvatar">亲</div>
+        <div class="user-info">
+          <span class="user-nickname" id="homeNickname">亲爱的</span>
+          <span class="user-signature" id="homeSignature">记录我们的美好时光</span>
+        </div>
+      </div>
+
+      <div class="love-card">
+        <div class="love-header">
+          <span class="heart-icon">❤️</span>
+          <span class="love-title">我们的恋爱</span>
+        </div>
+        <div class="love-days">
+          <span class="days-number" id="loveDays">0</span>
+          <span class="days-text">天</span>
+        </div>
+        <div class="love-date" id="loveStartDate">始于 2024-01-01</div>
+        <div class="love-date-edit">
+          <input type="date" id="startDateInput" onchange="updateStartDate()">
+        </div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-item" onclick="openLoveTest()">
+          <span class="menu-icon">💝</span>
+          <span class="menu-text">恋爱人格测试</span>
+          <span class="menu-arrow">></span>
+        </div>
+        <div class="menu-item" onclick="showModal('关于我们','这是一个记录爱情的小程序，愿天下有情人终成眷属！','好的');">
+          <span class="menu-icon">ℹ️</span>
+          <span class="menu-text">关于我们</span>
+          <span class="menu-arrow">></span>
+        </div>
+      </div>
+
+      <div class="logout-section">
+        <span class="logout-btn" onclick="handleLogout()">退出登录</span>
+      </div>
+    </div>
+
+    <!-- Panel 5: Heartbell -->
+    <div class="swipe-panel panel-heartbell" data-panel="5" id="panelHeartbell">
+      <div class="bell-header">
+        <span class="bell-title">💕 心动铃</span>
+        <span class="bell-subtitle">敲响心动铃，传递你的思念</span>
+      </div>
+      <div class="bell-area">
+        <div class="bell-container" onclick="ringBell()">
+          <div class="bell-circle" id="bellCircle">🔔</div>
+          <div class="ripple" id="ripple1"></div>
+          <div class="ripple ripple-2" id="ripple2"></div>
+        </div>
+        <span class="bell-hint">点击铃铛发送心动信号</span>
+      </div>
+      <div class="stats-card">
+        <div class="stats-item">
+          <span class="stats-number" id="bellTodayCount">0</span>
+          <span class="stats-label">今日心动</span>
+        </div>
+        <div class="stats-divider"></div>
+        <div class="stats-item">
+          <span class="stats-number" id="bellTotalCount">0</span>
+          <span class="stats-label">累计心动</span>
+        </div>
+      </div>
+      <div class="records-section">
+        <div class="section-title">💝 心动记录</div>
+        <div id="bellRecords"><div class="empty-state"><span class="empty-icon">🌸</span><span class="empty-text">还没有心动记录哦~</span></div></div>
+      </div>
+    </div>
+
+    <!-- Panel 6: Whispers -->
+    <div class="swipe-panel panel-whispers" data-panel="6" id="panelWhispers">
+      <div class="whispers-header">
+        <span class="whispers-title">💌 悄悄话</span>
+        <span class="whispers-subtitle">在这里说出你的心声</span>
+      </div>
+      <div class="whispers-input-card">
+        <textarea class="whispers-textarea" id="whisperInput" placeholder="写下你想对TA说的悄悄话..." oninput="onWhisperInput(event)" maxlength="200"></textarea>
+        <div class="whispers-input-footer">
+          <span class="char-count" id="charCount">0/200</span>
+          <button class="send-btn" id="sendWhisperBtn" onclick="sendWhisper()" disabled>发送 💝</button>
+        </div>
+      </div>
+      <div class="whispers-list-section">
+        <div class="whispers-list-header">
+          <span class="whispers-list-title">🌸 我们的悄悄话</span>
+          <span class="whispers-count" id="whispersCount">共 0 条</span>
+        </div>
+        <div id="whispersList"><div class="empty-state"><span class="empty-icon">💭</span><span class="empty-text">还没有悄悄话呢</span></div></div>
+      </div>
+      <div class="clear-section"><span class="clear-btn" onclick="clearAllWhispers()">清空所有悄悄话</span></div>
+    </div>
+
+    <!-- Panel 7: Anniversary -->
+    <div class="swipe-panel panel-anniversary" data-panel="7" id="panelAnniversary">
+      <div class="anni-header">
+        <span class="anni-title">📅 纪念日</span>
+        <span class="anni-subtitle">记录每一个重要的日子</span>
+      </div>
+      <div class="anni-list" id="anniversaryList"><div class="empty-state"><span class="empty-icon">📅</span><span class="empty-text">还没有纪念日哦~</span></div></div>
+      <button class="anni-add-btn" onclick="showAddAnniversary()">+</button>
+    </div>
+
+    <!-- Panel 8: Love Test -->
+    <div class="swipe-panel panel-lovetest" data-panel="8">
+      <div class="test-hero">
+        <div class="test-hero-animal">💕</div>
+        <div class="test-hero-illustration">
+          <span class="test-floating-heart test-h1">💛</span>
+          <span class="test-floating-heart test-h2">💗</span>
+          <span class="test-floating-heart test-h3">💚</span>
+          <span class="test-main-emoji">🐱✨</span>
+        </div>
+      </div>
+      <div class="test-title-section">
+        <span class="test-app-name">爱 遇</span>
+        <span class="test-subtitle">测测你的恋爱人格</span>
+        <span class="test-desc">回答20道题，发现你在恋爱中真实的模样</span>
+      </div>
+      <div class="test-action-section">
+        <button class="test-start-btn" onclick="startTest()">开始测试 →</button>
+        <span class="test-hint">约需 3 分钟</span>
+      </div>
+      <div class="test-footer-deco"><span>·</span><span>────</span><span>·</span></div>
+    </div>
+
+  </div>
+
+  <!-- Dot Indicators -->
+  <div class="dot-indicator" id="dotIndicator"></div>
+
+  <!-- ============================================ -->
+  <!-- Scripts -->
+  <!-- ============================================ -->
+  <script src="js/questions.js"></script>
+  <script src="js/personalities.js"></script>
+  <script src="js/scorer.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
